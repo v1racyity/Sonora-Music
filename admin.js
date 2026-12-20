@@ -1,5 +1,6 @@
 (() => {
   const db = window.sonoraSupabase;
+  if (!db) { console.error('SONORA: Supabase client is missing. Check CDN and supabase-config.js.'); const grid=document.getElementById('artistsGrid'); if(grid) grid.innerHTML='<div class="artist-load-error">Не удалось подключиться к каталогу. Обнови страницу чуть позже.</div>'; return; }
   const $ = (id) => document.getElementById(id);
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const slugify = (value) => value.toLowerCase().trim().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'') + '-' + Math.random().toString(36).slice(2,7);
@@ -52,7 +53,15 @@
   }
   async function loadArtists() {
     const {data,error}=await db.from('sonora_music_artists').select('*').order('is_featured',{ascending:false}).order('name');
-    if(error)throw error;
+    if(error) {
+      console.error('SONORA artists query failed:', error);
+      const grid=$('artistsGrid'), adminGrid=$('adminArtistsGrid');
+      const note='<div class="artist-load-error"><b>Не удалось загрузить артистов</b><span>'+esc(error.message||'Ошибка подключения к базе')+'</span><button type="button" class="artist-retry">Повторить загрузку</button></div>';
+      if(grid) grid.innerHTML=note;
+      if(adminGrid) adminGrid.innerHTML=note;
+      document.querySelectorAll('.artist-retry').forEach(button=>button.addEventListener('click',()=>loadArtists().catch(console.error)));
+      return;
+    }
     const grid=$('artistsGrid'), adminGrid=$('adminArtistsGrid');
     if(grid){
       grid.innerHTML='';
@@ -148,7 +157,7 @@
   });
 
   db.auth.onAuthStateChange((_event)=>{setTimeout(()=>checkSession().catch(e=>message('adminMessage',e.message,true)),0);});
-  Promise.all([loadUpcoming(),loadArtists()]).catch(error=>console.warn('SONORA public sections:',error.message));
+  Promise.all([loadUpcoming(),loadArtists()]).catch(error=>{console.error('SONORA public sections:',error); const grid=$('artistsGrid'); if(grid) grid.innerHTML='<div class="artist-load-error">Ошибка загрузки. Нажми «Повторить» после обновления страницы.</div>'; });
   checkSession().catch(error=>console.warn('SONORA admin:',error.message));
   window.showSonoraView = (name) => {
     document.querySelectorAll('.view').forEach(node=>node.classList.toggle('active-view',node.id===name+'View'));
