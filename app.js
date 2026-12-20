@@ -139,7 +139,7 @@ function renderSearch(query) {
       if(artist.is_verified){const mark=document.createElement('span');mark.className='verified-mark';mark.textContent='✓';name.append(mark);}
       const genre=document.createElement('small');genre.textContent=artist.genre||'Исполнитель SONORA MUSIC';
       info.append(name,genre);card.append(photo,info);
-      card.addEventListener('click',()=>{document.querySelectorAll('.view').forEach(v=>v.classList.remove('active-view'));document.querySelector('#artistsView')?.classList.add('active-view');document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.view==='artists'));});
+      card.addEventListener('click',()=>window.openSonoraArtist?.(artist));
       grid.append(card);
     });
     target.append(grid);
@@ -147,6 +147,39 @@ function renderSearch(query) {
   if (!matches.length && !artists.length) target.innerHTML='<div class="empty-catalog"><span>⌕</span><b>Ничего не найдено</b><small>Попробуй изменить запрос.</small></div>';
 }
 window.renderSonoraSearch = renderSearch;
+
+function openArtistProfile(artist){
+  if(!artist)return;
+  const view=document.querySelector('#artistDetailView');
+  if(!view)return;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active-view'));
+  view.classList.add('active-view');
+  document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.view==='artists'));
+  const photo=document.querySelector('#artistDetailPhoto');
+  photo.style.backgroundImage=artist.avatar_url?'url("'+String(artist.avatar_url).replace(/"/g,'%22')+'")':'';
+  photo.textContent=artist.avatar_url?'':(artist.name||'S').slice(0,1).toUpperCase();
+  const banner=document.querySelector('#artistDetailBanner');
+  banner.style.backgroundImage=artist.banner_url?'linear-gradient(90deg,rgba(7,11,14,.25),rgba(7,11,14,.75)),url("'+String(artist.banner_url).replace(/"/g,'%22')+'")':'';
+  document.querySelector('#artistDetailName').textContent=artist.name||'Исполнитель';
+  document.querySelector('#artistDetailGenre').textContent=artist.genre||'Артист SONORA MUSIC';
+  document.querySelector('#artistDetailBio').textContent=artist.bio||'Биография артиста скоро появится.';
+  document.querySelector('#artistDetailVerified').hidden=!artist.is_verified;
+  const releases=document.querySelector('#artistDetailReleases');
+  releases.innerHTML='';
+  const found=queue.map((track,index)=>({track,index})).filter(x=>(x.track.artist||'').trim().toLocaleLowerCase('ru')===(artist.name||'').trim().toLocaleLowerCase('ru'));
+  if(!found.length){releases.innerHTML='<div class="empty-catalog"><span>♫</span><b>Релизы скоро появятся</b><small>Новые треки этого артиста появятся здесь после публикации.</small></div>';return;}
+  found.forEach(({track,index})=>{
+    const card=document.createElement('button');card.type='button';card.className='release-card';
+    const cover=document.createElement('div');cover.className='release-cover';
+    if(track.cover){cover.style.backgroundImage='url("'+String(track.cover).replace(/"/g,'%22')+'")';cover.classList.add('has-cover');}else cover.textContent='♫';
+    const title=document.createElement('b');title.textContent=track.title||'Без названия';
+    const meta=document.createElement('small');meta.textContent=track.album||'Сингл';
+    card.append(cover,title,meta);card.addEventListener('click',()=>openRelease(track,index));releases.append(card);
+  });
+}
+window.openSonoraArtist=openArtistProfile;
+document.querySelector('#artistDetailBack')?.addEventListener('click',()=>showView('artists'));
+
 
 document.querySelector('#searchInput').addEventListener('keydown', event => {
   if (event.key === 'Enter') {
