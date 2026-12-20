@@ -77,13 +77,19 @@
       grid.innerHTML='';
       if(!data?.length)grid.innerHTML='<div class="empty-catalog"><span>✦</span><b>Артисты скоро появятся</b><small>Мы готовим каталог исполнителей SONORA.</small></div>';
       (data||[]).forEach(artist=>{
-        const card=document.createElement('article');card.className='artist-card';
+        const card=document.createElement('article');card.className='artist-card';card.tabIndex=0;card.setAttribute('role','link');card.setAttribute('aria-label','Открыть профиль '+(artist.name||'артиста'));
         const photo=document.createElement('div');photo.className='artist-photo';
-        if(artist.avatar_url)photo.style.backgroundImage='url("'+artist.avatar_url.replace(/"/g,'%22')+'")';else photo.textContent=(artist.name||'S').slice(0,1).toUpperCase();
+        if(artist.avatar_url)photo.style.backgroundImage='url("'+String(artist.avatar_url).replace(/"/g,'%22')+'")';else photo.textContent=(artist.name||'S').slice(0,1).toUpperCase();
+        const imageTag=document.createElement('span');imageTag.className='artist-card-tag';imageTag.textContent=artist.is_featured?'SONORA SELECT':'SONORA ARTIST';photo.append(imageTag);
         const info=document.createElement('div');info.className='artist-card-info';
-        info.innerHTML='<b>'+esc(artist.name)+(artist.is_verified?' <span class="verified-mark" title="Подтверждённый исполнитель">✓</span>':'')+'</b><small>'+esc(artist.genre||'Исполнитель SONORA MUSIC')+'</small>';
-        if(artist.bio){const bio=document.createElement('small');bio.textContent=artist.bio;info.append(bio);}
-        card.append(photo,info);card.addEventListener('click',()=>window.openSonoraArtist?.(artist));grid.append(card);
+        const name=document.createElement('b');name.className='artist-card-name';name.textContent=artist.name||'Исполнитель';
+        if(artist.is_verified){const mark=document.createElement('span');mark.className='verified-mark';mark.title='Подтверждённый исполнитель';mark.textContent='✓';name.append(mark);}
+        const genre=document.createElement('small');genre.className='artist-card-genre';genre.textContent=artist.genre||'Исполнитель SONORA MUSIC';
+        info.append(name,genre);
+        if(artist.bio){const bio=document.createElement('p');bio.className='artist-card-bio';bio.textContent=artist.bio;info.append(bio);}
+        const link=document.createElement('span');link.className='artist-card-open';link.textContent='Открыть профиль ↗';info.append(link);
+        const open=()=>window.openSonoraArtist?.(artist);
+        card.append(photo,info);card.addEventListener('click',open);card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});grid.append(card);
       });
     }
     if(adminGrid && isAdmin){
