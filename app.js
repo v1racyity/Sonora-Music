@@ -234,7 +234,7 @@ function renderReleaseLyrics(track){
   lyrics.forEach((line,i)=>{
     const row=document.createElement('button');row.type='button';row.className='lyric-line';row.dataset.lyricIndex=String(i);
     row.textContent=line.text||'';
-    row.addEventListener('click',()=>{if(Number.isFinite(Number(line.time)))audio.currentTime=Number(line.time);});
+    row.addEventListener('click',()=>{if(line.time!=null && Number.isFinite(Number(line.time)))audio.currentTime=Number(line.time);});
     target.append(row);
   });
   updateSyncedLyrics();
@@ -311,10 +311,10 @@ async function loadSonoraCatalogue() {
         queue.forEach(track => {
           const raw = lyricsByRelease.get(track.id);
           if (!raw) return;
-          track.lyrics = raw.split(/\\r?\\n/).map(line => {
+          track.lyrics = raw.split(/\r?\n/).map(line => {
             const value = line.trim();
             if (!value) return null;
-            const match = value.match(/^\\[(\\d{1,}):(\\d{2})(?:[.:](\\d{1,3}))?\\]\\s*(.*)$/);
+            const match = value.match(/^\[(\d{1,}):(\d{2})(?:[.:](\d{1,3}))?\]\s*(.*)$/);
             if (!match) return { time: null, text: value };
             const fraction = (match[3] || '0').padEnd(3, '0').slice(0, 3);
             return {
