@@ -22,7 +22,7 @@ const views = {
 
 function showView(name) {
   Object.entries(views).forEach(([key, view]) => view.classList.toggle('active-view', key === name));
-  document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.view === name));
+  document.querySelectorAll('.nav-link, .mobile-tab').forEach(button => button.classList.toggle('active', button.dataset.view === name));
   if (name === 'search') document.querySelector('#largeSearchInput')?.focus();
 }
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
@@ -158,7 +158,7 @@ function openArtistProfile(artist){
   if(!view)return;
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active-view'));
   view.classList.add('active-view');
-  document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.view==='artists'));
+  document.querySelectorAll('.nav-link, .mobile-tab').forEach(n=>n.classList.toggle('active',n.dataset.view==='artists'));
   const photo=document.querySelector('#artistDetailPhoto');
   photo.style.backgroundImage=artist.avatar_url?'url("'+String(artist.avatar_url).replace(/"/g,'%22')+'")':'';
   photo.textContent=artist.avatar_url?'':(artist.name||'S').slice(0,1).toUpperCase();
@@ -201,7 +201,8 @@ document.querySelector('#playerLike').addEventListener('click', () => {
 });
 
 // Release detail and synchronized lyrics presentation.
-let activeReleaseIndex=-1;\nlet lastSyncedLyricIndex=-2;
+let activeReleaseIndex=-1;
+let lastSyncedLyricIndex=-2;
 function openRelease(track,index){
   activeReleaseIndex=index;
   const modal=document.querySelector('#releaseDetail');
