@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261220-4">
+  <link rel="stylesheet" href="styles.css?v=20261220-5">
 </head>
 <body>
   <div class="app-shell">
@@ -67,6 +67,17 @@
     </main>
   </div>
 
+  <section class="release-detail" id="releaseDetail" hidden aria-modal="true" role="dialog" aria-label="Страница релиза">
+    <div class="release-detail-shell">
+      <div class="release-detail-top"><span class="eyebrow">SONORA MUSIC · NOW PLAYING</span><button id="detailClose" class="detail-close" type="button" aria-label="Закрыть">✕</button></div>
+      <div class="release-hero">
+        <div class="detail-cover" id="detailCover">♫</div>
+        <div class="detail-copy"><div class="eyebrow">РЕЛИЗ</div><h2 id="detailTitle">Название релиза</h2><p id="detailArtist">Исполнитель</p><div class="detail-meta"><span id="detailAlbum">Сингл</span><span id="detailDate">SONORA MUSIC</span></div><button id="detailPlay" class="detail-play" type="button">▶ Слушать</button></div>
+      </div>
+      <div class="detail-player-note"><span class="detail-live-dot"></span> Воспроизведение синхронизировано с плеером SONORA</div>
+      <section class="lyrics-section"><div class="lyrics-heading"><div><div class="eyebrow">SING ALONG</div><h3>Текст песни</h3></div><span class="lyrics-sync">СИНХРОНИЗИРОВАННЫЙ ТЕКСТ</span></div><div id="lyricsContent" class="lyrics-content"><div class="lyrics-empty"><span>♫</span><b>Текст песни скоро появится</b></div></div></section>
+    </div>
+  </section>
   <div class="player" id="player">
     <div class="now-playing"><div class="track-art" id="playerArt">♫</div><div class="track-meta"><b id="playerTitle">Ничего не играет</b><small id="playerArtist">Выбери трек из каталога</small></div><button class="like-button" id="playerLike" aria-label="Нравится">♡</button></div>
     <div class="player-center"><div class="player-controls"><button id="shuffleButton" class="sub-control" aria-label="Перемешать">⤨</button><button id="prevButton" aria-label="Предыдущий трек">Ⅰ◀</button><button id="playButton" class="play-button" aria-label="Воспроизвести">▶</button><button id="nextButton" aria-label="Следующий трек">▶Ⅰ</button><button id="repeatButton" class="sub-control" aria-label="Повтор">↻</button></div><div class="progress-row"><span id="currentTime">0:00</span><input id="progress" type="range" min="0" max="100" value="0"><span id="duration">0:00</span></div></div>
@@ -75,7 +86,7 @@
   <audio id="audio"></audio>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
   <script src="supabase-config.js"></script>
-  <script src="app.js?v=20261220-4"></script>
-  <script src="admin.js?v=20261220-4"></script>
+  <script src="app.js?v=20261220-5"></script>
+  <script src="admin.js?v=20261220-5"></script>
 </body>
 </html>
