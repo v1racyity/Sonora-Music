@@ -16,6 +16,7 @@ const views = {
   liked: document.querySelector('#likedView'),
   playlists: document.querySelector('#playlistsView'),
   artists: document.querySelector('#artistsView'),
+  artistDetail: document.querySelector('#artistDetailView'),
   admin: document.querySelector('#adminView')
 };
 
