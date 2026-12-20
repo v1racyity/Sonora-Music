@@ -141,6 +141,8 @@ function renderSearch(query) {
   }
   if (!matches.length && !artists.length) target.innerHTML='<div class="empty-catalog"><span>⌕</span><b>Ничего не найдено</b><small>Попробуй изменить запрос.</small></div>';
 }
+window.renderSonoraSearch = renderSearch;
+
 document.querySelector('#searchInput').addEventListener('keydown', event => {
   if (event.key === 'Enter') {
     showView('search');
