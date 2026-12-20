@@ -55,7 +55,10 @@
     const {data,error}=await db.from('sonora_music_artists').select('*').order('is_featured',{ascending:false}).order('name');
     if(error) {
       console.error('SONORA artists query failed:', error);
-      const grid=$('artistsGrid'), adminGrid=$('adminArtistsGrid');
+      window.SONORA_ARTISTS = data || [];
+    const activeQuery = document.getElementById('largeSearchInput')?.value || '';
+    if (document.getElementById('searchView')?.classList.contains('active-view')) window.renderSonoraSearch?.(activeQuery);
+    const grid=$('artistsGrid'), adminGrid=$('adminArtistsGrid');
       const note='<div class="artist-load-error"><b>Не удалось загрузить артистов</b><span>'+esc(error.message||'Ошибка подключения к базе')+'</span><button type="button" class="artist-retry">Повторить загрузку</button></div>';
       if(grid) grid.innerHTML=note;
       if(adminGrid) adminGrid.innerHTML=note;
