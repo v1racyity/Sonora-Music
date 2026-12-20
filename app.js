@@ -14,7 +14,9 @@ const views = {
   search: document.querySelector('#searchView'),
   collection: document.querySelector('#collectionView'),
   liked: document.querySelector('#likedView'),
-  playlists: document.querySelector('#playlistsView')
+  playlists: document.querySelector('#playlistsView'),
+  artists: document.querySelector('#artistsView'),
+  admin: document.querySelector('#adminView')
 };
 
 function showView(name) {
