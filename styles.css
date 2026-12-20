@@ -60,3 +60,5 @@ body{background:radial-gradient(ellipse at 75% 0%,rgba(28,92,80,.16),transparent
 .search-result-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:#1a3e37;color:#8ef0dc;font-size:22px}
 .search-result-copy b,.search-result-copy small{display:block}.search-result-copy b{font-size:12px}.search-result-copy small{margin-top:4px;color:var(--muted);font-size:10px}
 .search-artist-grid{margin-top:0}.search-artist-card{width:100%}
+
+.admin-artist-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch}.admin-edit{border:1px solid rgba(83,217,192,.3);background:rgba(83,217,192,.09);color:#a8f5e5;border-radius:7px;padding:6px 9px;font-size:9px;cursor:pointer}.admin-edit:hover{background:rgba(83,217,192,.17)}@media(max-width:700px){.admin-artist-actions{flex-direction:row;flex-wrap:wrap;justify-content:flex-end}.admin-artist-card{grid-template-columns:56px minmax(0,1fr)}.admin-artist-actions{grid-column:1/-1}}
