@@ -99,23 +99,47 @@ audio.volume = 0.75;
 
 function renderSearch(query) {
   const target = document.querySelector('#searchResults');
+  if (!target) return;
   target.innerHTML = '';
-  const matches = queue.filter(track => (track.title + ' ' + track.artist).toLowerCase().includes(query.toLowerCase()));
-  if (!query.trim()) return;
-  if (!matches.length) {
-    target.innerHTML = '<div class="empty-catalog"><span>⌕</span><b>Ничего не найдено</b><small>Попробуй изменить запрос.</small></div>';
-    return;
+  const term = String(query || '').trim().toLocaleLowerCase('ru');
+  const matches = queue.filter(track => (track.title + ' ' + track.artist).toLocaleLowerCase('ru').includes(term));
+  const artists = (window.SONORA_ARTISTS || []).filter(artist =>
+    !term || [artist.name, artist.genre, artist.bio].filter(Boolean).join(' ').toLocaleLowerCase('ru').includes(term)
+  );
+  if (!term) {
+    if (!artists.length) {
+      target.innerHTML = '<div class="empty-catalog"><span>⌕</span><b>Начни вводить имя артиста</b><small>Поиск работает по исполнителям и трекам.</small></div>';
+      return;
+    }
   }
-  matches.forEach(track => {
-    const card = document.createElement('button');
-    card.className = 'empty-catalog';
-    card.type = 'button';
-    card.innerHTML = '<span>♫</span><b></b><small></small>';
-    card.querySelector('b').textContent = track.title;
-    card.querySelector('small').textContent = track.artist;
-    card.addEventListener('click', () => playTrack(queue.indexOf(track)));
-    target.append(card);
-  });
+  if (matches.length) {
+    const heading=document.createElement('h3');heading.className='search-group-title';heading.textContent='Треки';target.append(heading);
+    matches.forEach(track => {
+      const card=document.createElement('button');card.className='search-result-track';card.type='button';
+      card.innerHTML='<span class="search-result-icon">♫</span><span class="search-result-copy"><b></b><small></small></span>';
+      card.querySelector('b').textContent=track.title;card.querySelector('small').textContent=track.artist;
+      card.addEventListener('click',()=>playTrack(queue.indexOf(track)));target.append(card);
+    });
+  }
+  if (artists.length) {
+    const heading=document.createElement('h3');heading.className='search-group-title';heading.textContent='Исполнители';target.append(heading);
+    const grid=document.createElement('div');grid.className='artist-grid search-artist-grid';
+    artists.forEach(artist=>{
+      const card=document.createElement('button');card.type='button';card.className='artist-card search-artist-card';
+      const photo=document.createElement('div');photo.className='artist-photo';
+      if(artist.avatar_url)photo.style.backgroundImage='url("'+String(artist.avatar_url).replace(/"/g,'%22')+'")';
+      else photo.textContent=(artist.name||'S').slice(0,1).toUpperCase();
+      const info=document.createElement('div');info.className='artist-card-info';
+      const name=document.createElement('b');name.textContent=artist.name||'Исполнитель';
+      if(artist.is_verified){const mark=document.createElement('span');mark.className='verified-mark';mark.textContent='✓';name.append(mark);}
+      const genre=document.createElement('small');genre.textContent=artist.genre||'Исполнитель SONORA MUSIC';
+      info.append(name,genre);card.append(photo,info);
+      card.addEventListener('click',()=>{document.querySelectorAll('.view').forEach(v=>v.classList.remove('active-view'));document.querySelector('#artistsView')?.classList.add('active-view');document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.view==='artists'));});
+      grid.append(card);
+    });
+    target.append(grid);
+  }
+  if (!matches.length && !artists.length) target.innerHTML='<div class="empty-catalog"><span>⌕</span><b>Ничего не найдено</b><small>Попробуй изменить запрос.</small></div>';
 }
 document.querySelector('#searchInput').addEventListener('keydown', event => {
   if (event.key === 'Enter') {
