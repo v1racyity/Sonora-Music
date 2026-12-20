@@ -39,7 +39,10 @@ function updatePlayButton() {
 function updateTrack(track) {
   document.querySelector('#playerTitle').textContent = track.title;
   document.querySelector('#playerArtist').textContent = track.artist;
-  document.querySelector('#playerArt').textContent = '♫';
+  const playerArt=document.querySelector('#playerArt');
+  playerArt.textContent = '♫';
+  if(track.cover){playerArt.style.backgroundImage='url("'+String(track.cover).replace(/"/g,'%22')+'")';playerArt.classList.add('has-art');}else{playerArt.style.backgroundImage='';playerArt.classList.remove('has-art');}
+  syncReleasePlayState();
   document.querySelector('#playerLike').classList.toggle('liked', liked.has(track.id));
   document.querySelector('#playerLike').textContent = liked.has(track.id) ? '♥' : '♡';
 }
@@ -52,9 +55,9 @@ function playTrack(index) {
     document.querySelector('#playerArtist').textContent = 'Аудиофайл пока не добавлен';
     return;
   }
-  audio.src = track.audio;
+  if(audio.src!==track.audio) audio.src = track.audio;
   updateTrack(track);
-  audio.play().then(updatePlayButton).catch(() => {
+  audio.play().then(()=>{updatePlayButton();syncReleasePlayState();}).catch(() => {
     document.querySelector('#playerArtist').textContent = 'Не удалось воспроизвести аудио';
     updatePlayButton();
   });
@@ -68,6 +71,7 @@ playButton.addEventListener('click', () => {
   if (!audio.src) return;
   if (audio.paused) audio.play().catch(() => {}); else audio.pause();
   updatePlayButton();
+  syncReleasePlayState();
 });
 document.querySelector('#nextButton').addEventListener('click', nextTrack);
 document.querySelector('#prevButton').addEventListener('click', () => {
@@ -83,11 +87,12 @@ document.querySelector('#repeatButton').addEventListener('click', event => {
   audio.loop = repeat;
   event.currentTarget.classList.toggle('selected', repeat);
 });
-audio.addEventListener('play', updatePlayButton);
-audio.addEventListener('pause', updatePlayButton);
+audio.addEventListener('play', ()=>{updatePlayButton();syncReleasePlayState();});
+audio.addEventListener('pause', ()=>{updatePlayButton();syncReleasePlayState();});
 audio.addEventListener('timeupdate', () => {
   currentTimeEl.textContent = formatTime(audio.currentTime);
   if (Number.isFinite(audio.duration)) progress.value = String(audio.currentTime / audio.duration * 100);
+  updateSyncedLyrics();
 });
 audio.addEventListener('loadedmetadata', () => durationEl.textContent = formatTime(audio.duration));
 audio.addEventListener('ended', () => { if (!repeat) nextTrack(); });
@@ -158,6 +163,68 @@ document.querySelector('#playerLike').addEventListener('click', () => {
   updateTrack(track);
 });
 
+// Release detail and synchronized lyrics presentation.
+let activeReleaseIndex=-1;
+function openRelease(track,index){
+  activeReleaseIndex=index;
+  const modal=document.querySelector('#releaseDetail');
+  const cover=document.querySelector('#detailCover');
+  cover.style.backgroundImage=track.cover?'url("'+String(track.cover).replace(/"/g,'%22')+'")':'';
+  cover.textContent=track.cover?'':'♫';
+  document.querySelector('#detailTitle').textContent=track.title||'Без названия';
+  document.querySelector('#detailArtist').textContent=track.artist||'Неизвестный артист';
+  document.querySelector('#detailAlbum').textContent=track.album||'Сингл';
+  document.querySelector('#detailDate').textContent=track.releaseAt?new Date(track.releaseAt).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Релиз SONORA MUSIC';
+  document.querySelector('#detailPlay').textContent=(currentIndex===index&&!audio.paused)?'Ⅱ Пауза':'▶ Слушать';
+  renderReleaseLyrics(track);
+  modal.hidden=false;
+  document.body.classList.add('release-open');
+  playTrack(index);
+}
+function closeRelease(){
+  document.querySelector('#releaseDetail').hidden=true;
+  document.body.classList.remove('release-open');
+}
+function syncReleasePlayState(){
+  const button=document.querySelector('#detailPlay');
+  if(button && activeReleaseIndex>=0)button.textContent=(currentIndex===activeReleaseIndex&&!audio.paused)?'Ⅱ Пауза':'▶ Слушать';
+}
+function renderReleaseLyrics(track){
+  const target=document.querySelector('#lyricsContent');
+  const lyrics=Array.isArray(track.lyrics)?track.lyrics:[];
+  target.innerHTML='';
+  if(!lyrics.length){
+    target.innerHTML='<div class="lyrics-empty"><span>♫</span><b>Текст песни скоро появится</b><small>Артист сможет добавить текст и таймкоды в Sonora For Artist.</small></div>';
+    return;
+  }
+  lyrics.forEach((line,i)=>{
+    const row=document.createElement('button');row.type='button';row.className='lyric-line';row.dataset.lyricIndex=String(i);
+    row.textContent=line.text||'';
+    row.addEventListener('click',()=>{if(Number.isFinite(Number(line.time)))audio.currentTime=Number(line.time);});
+    target.append(row);
+  });
+  updateSyncedLyrics();
+}
+function updateSyncedLyrics(){
+  const track=queue[activeReleaseIndex];
+  const target=document.querySelector('#lyricsContent');
+  if(!track||!target||!Array.isArray(track.lyrics)||!track.lyrics.length)return;
+  const lines=track.lyrics;
+  let active=-1;
+  for(let i=0;i<lines.length;i++){if(Number(lines[i].time)<=audio.currentTime)active=i;else break;}
+  target.querySelectorAll('.lyric-line').forEach((node,i)=>node.classList.toggle('lyric-active',i===active));
+  if(active>=0){const node=target.querySelector('[data-lyric-index="'+active+'"]');node?.scrollIntoView({behavior:'smooth',block:'center'});}
+}
+document.querySelector('#detailClose')?.addEventListener('click',closeRelease);
+document.querySelector('#releaseDetail')?.addEventListener('click',event=>{if(event.target.id==='releaseDetail')closeRelease();});
+document.querySelector('#detailPlay')?.addEventListener('click',()=>{
+  if(activeReleaseIndex<0)return;
+  if(currentIndex===activeReleaseIndex&&!audio.paused){audio.pause();return;}
+  if(currentIndex===activeReleaseIndex&&audio.src){audio.play().catch(()=>{});return;}
+  playTrack(activeReleaseIndex);
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeRelease();});
+
 // The public catalogue will be connected to Supabase in the next stage.
 window.SONORA_MUSIC = {
   addTrack(track) {
@@ -214,7 +281,7 @@ async function loadSonoraCatalogue() {
       const artist = document.createElement('small');
       artist.textContent = track.artist;
       card.append(cover, title, artist);
-      card.addEventListener('click', () => playTrack(index));
+      card.addEventListener('click', () => openRelease(track,index));
       grid.append(card);
     });
   } catch (error) {
