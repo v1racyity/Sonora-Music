@@ -245,7 +245,9 @@ function updateSyncedLyrics(){
   if(!track||!target||!Array.isArray(track.lyrics)||!track.lyrics.length)return;
   const lines=track.lyrics;
   let active=-1;
-  for(let i=0;i<lines.length;i++){if(Number(lines[i].time)<=audio.currentTime)active=i;else break;}
+  for(let i=0;i<lines.length;i++){
+    if(lines[i].time!=null && Number(lines[i].time)<=audio.currentTime) active=i;
+  }
   target.querySelectorAll('.lyric-line').forEach((node,i)=>node.classList.toggle('lyric-active',i===active));
   if(active>=0){const node=target.querySelector('[data-lyric-index="'+active+'"]');node?.scrollIntoView({behavior:'smooth',block:'center'});}
 }
@@ -290,8 +292,39 @@ async function loadSonoraCatalogue() {
       cover: row.cover_url || '',
       audio: row.audio_url || '',
       duration: row.duration_seconds || 0,
-      releaseAt: row.release_at || null
+      releaseAt: row.release_at || null,
+      lyrics: []
     }));
+
+    // Lyrics use the same release UUID in both apps. Only published tracks
+    // are readable publicly; the matching RLS policy enforces that boundary.
+    const releaseIds = queue.map(track => track.id);
+    if (releaseIds.length) {
+      const { data: lyricRows, error: lyricsError } = await window.sonoraSupabase
+        .from('artist_lyrics')
+        .select('release_id,lyrics')
+        .in('release_id', releaseIds);
+      if (lyricsError) {
+        console.warn('SONORA MUSIC lyrics:', lyricsError.message);
+      } else {
+        const lyricsByRelease = new Map((lyricRows || []).map(row => [row.release_id, row.lyrics || '']));
+        queue.forEach(track => {
+          const raw = lyricsByRelease.get(track.id);
+          if (!raw) return;
+          track.lyrics = raw.split(/\\r?\\n/).map(line => {
+            const value = line.trim();
+            if (!value) return null;
+            const match = value.match(/^\\[(\\d{1,}):(\\d{2})(?:[.:](\\d{1,3}))?\\]\\s*(.*)$/);
+            if (!match) return { time: null, text: value };
+            const fraction = (match[3] || '0').padEnd(3, '0').slice(0, 3);
+            return {
+              time: Number(match[1]) * 60 + Number(match[2]) + Number(fraction) / 1000,
+              text: match[4].trim()
+            };
+          }).filter(line => line && line.text);
+        });
+      }
+    }
 
     grid.innerHTML = '';
     if (!queue.length) {
