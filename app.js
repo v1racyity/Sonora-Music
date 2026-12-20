@@ -92,7 +92,7 @@ document.querySelector('#repeatButton').addEventListener('click', event => {
 audio.addEventListener('play', ()=>{
  updatePlayButton();syncReleasePlayState();
  const track=activeQueue[currentIndex];
- if(track?.id){const artist=(window.SONORA_ARTISTS||[]).find(item=>(item.name||'').trim().toLocaleLowerCase('ru')===(track.artist||'').trim().toLocaleLowerCase('ru'));if(artist?.id)window.sonoraSupabase.from('sonora_artist_play_events').insert({artist_id:artist.id,track_id:track.id,visitor_key:getSonoraPlaySessionKey()}).then(({error})=>{if(error&&error.code!=='23505')console.warn('SONORA play stats:',error.message);});}
+ if(track?.id){const artist=(window.SONORA_ARTISTS||[]).find(item=>(item.name||'').trim().toLocaleLowerCase('ru')===(track.artist||'').trim().toLocaleLowerCase('ru'));if(artist?.id)window.sonoraSupabase.from('sonora_artist_play_events').insert({artist_id:artist.id,track_id:track.id,visitor_key:getSonoraPlaySessionKey()}).then(({error})=>{if(error&&error.code!=='23505')console.warn('SONORA play stats:',error.message);if(!error&&document.querySelector('#artistDetailView')?.classList.contains('active-view'))loadArtistStats(artist);});}
 });
 audio.addEventListener('pause', ()=>{updatePlayButton();syncReleasePlayState();});
 audio.addEventListener('timeupdate', () => {
