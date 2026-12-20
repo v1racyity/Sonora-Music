@@ -117,3 +117,30 @@ body{background:radial-gradient(ellipse at 75% 0%,rgba(28,92,80,.16),transparent
  .player{bottom:calc(62px + env(safe-area-inset-bottom))}
  .app-shell{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
 }
+
+/* SONORA MUSIC Artist Profiles 2.0 */
+.artist-profile-banner-v2{height:clamp(190px,32vw,340px);border-radius:26px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 70% 20%,rgba(105,228,206,.3),transparent 42%),linear-gradient(125deg,#142c2b,#101619 58%,#1b3935);background-size:cover;background-position:center}
+.artist-profile-banner-v2:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,13,15,.9),transparent 72%)}
+.artist-profile-banner-v2 span{position:absolute;z-index:1;right:24px;top:22px;color:#c7fff2;font-size:10px;font-weight:800;letter-spacing:2px}
+.artist-profile-head-v2{position:relative;z-index:2;display:flex;align-items:flex-end;gap:22px;margin:-76px 0 0 30px}
+.artist-profile-head-v2 .artist-profile-photo{width:156px;height:156px;flex:none;border:5px solid #0b1113;border-radius:22px;background-size:cover;background-position:center;box-shadow:0 18px 48px rgba(0,0,0,.4)}
+.artist-profile-head-v2 .artist-profile-copy{padding-bottom:8px;min-width:0}.artist-profile-head-v2 h1{font-size:clamp(30px,5vw,54px);letter-spacing:-2px;margin:7px 0}
+.artist-profile-like{margin-top:12px;border:1px solid rgba(126,232,210,.25);border-radius:999px;background:rgba(105,228,206,.08);color:#c7fff2;padding:10px 16px;font:700 12px Manrope;cursor:pointer;transition:background .25s,transform .25s}
+.artist-profile-like:hover{transform:translateY(-2px);background:rgba(105,228,206,.16)}.artist-profile-like.is-liked{background:rgba(255,104,143,.14);border-color:rgba(255,104,143,.35);color:#ff91ad}
+.artist-profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:28px 0 36px}
+.artist-stat{padding:18px 20px;border:1px solid rgba(151,213,201,.12);border-radius:17px;background:linear-gradient(145deg,rgba(23,39,39,.95),rgba(14,22,24,.95));display:flex;flex-direction:column;gap:5px}
+.artist-stat b{font-size:25px;letter-spacing:-1px;color:#f2fffb}.artist-stat span{font-size:10px;color:#8ca9a2;letter-spacing:.3px}
+.artist-playlists-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.artist-playlist-card{display:flex;gap:15px;align-items:center;padding:13px;border:1px solid rgba(151,213,201,.12);border-radius:18px;background:linear-gradient(135deg,#142222,#101719);transition:transform .28s,border-color .28s,box-shadow .28s}
+.artist-playlist-card:hover{transform:translateY(-4px);border-color:rgba(105,228,206,.4);box-shadow:0 16px 38px rgba(0,0,0,.22)}
+.artist-playlist-cover{width:100px;height:100px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#24534c,#142322);background-size:cover;background-position:center;color:#b8f5e8;font-size:34px}
+.artist-playlist-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.artist-playlist-copy b{font-size:14px;color:#f3fbf8}.artist-playlist-copy p{font-size:10px;color:#8ea29d;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.artist-playlist-copy small{font-size:9px;color:#6fdcc4}
+.artist-playlist-play{margin-top:5px;padding:7px 11px;border:0;border-radius:99px;background:#a0f1df;color:#09201c;font:800 10px Manrope;cursor:pointer;transition:transform .2s}.artist-playlist-play:hover{transform:scale(1.04)}
+.artist-empty-state{padding:22px;border:1px dashed rgba(151,213,201,.18);border-radius:16px;color:#80958f;font-size:12px}
+.admin-artist-playlists{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:18px}.admin-playlist-row{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:#111b1d}
+.admin-playlist-row img{width:58px;height:58px;object-fit:cover;border-radius:10px}.admin-playlist-row-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}.admin-playlist-row-copy b{font-size:12px}.admin-playlist-row-copy small{font-size:10px;color:var(--muted)}
+.playlist-track-picker{margin:12px 0}.playlist-track-picker>b{display:block;margin-bottom:9px}.playlist-track-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;max-height:230px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:12px}.playlist-track-option{display:flex;gap:8px;align-items:center;padding:7px;border-radius:8px;background:rgba(255,255,255,.025);font-size:11px}.playlist-track-option input{accent-color:#79e5ce}
+.artist-card,.release-card,.upcoming-card,.nav-link,.mobile-tab,.admin-tab,.artist-back{transition:transform .28s cubic-bezier(.2,.8,.2,1),background-color .28s,border-color .28s,box-shadow .28s,opacity .28s}
+.view{animation:sonoraViewIn .42s cubic-bezier(.2,.75,.25,1) both}@keyframes sonoraViewIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){.artist-profile-banner-v2{height:190px;border-radius:18px}.artist-profile-head-v2{margin:-54px 0 0 14px;gap:13px}.artist-profile-head-v2 .artist-profile-photo{width:112px;height:112px;border-radius:17px;border-width:4px}.artist-profile-head-v2 h1{font-size:26px;letter-spacing:-1px}.artist-profile-head-v2 .artist-profile-copy{padding-bottom:4px}.artist-profile-stats{gap:7px;margin:20px 0 28px}.artist-stat{padding:12px 9px;border-radius:13px}.artist-stat b{font-size:19px}.artist-stat span{font-size:8px}.artist-playlists-grid{grid-template-columns:1fr}.artist-playlist-cover{width:84px;height:84px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
