@@ -141,3 +141,57 @@ window.SONORA_MUSIC = {
   playTrack,
   getTracks: () => [...queue]
 };
+
+// Load the public SONORA MUSIC catalogue from Supabase.
+async function loadSonoraCatalogue() {
+  const grid = document.querySelector('#releaseGrid');
+  try {
+    const { data, error } = await window.sonoraSupabase
+      .from('sonora_music_tracks')
+      .select('id,title,artist,album,cover_url,audio_url,duration_seconds,release_at')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+
+    queue.splice(0, queue.length);
+    (data || []).forEach(row => queue.push({
+      id: row.id,
+      title: row.title,
+      artist: row.artist,
+      album: row.album || '',
+      cover: row.cover_url || '',
+      audio: row.audio_url || '',
+      duration: row.duration_seconds || 0,
+      releaseAt: row.release_at || null
+    }));
+
+    grid.innerHTML = '';
+    if (!queue.length) {
+      grid.innerHTML = '<div class="empty-catalog"><span>♫</span><b>Каталог пока пуст</b><small>Новые релизы появятся здесь после публикации.</small></div>';
+      return;
+    }
+    queue.forEach((track, index) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'release-card';
+      const cover = document.createElement('div');
+      cover.className = 'release-cover';
+      if (track.cover) {
+        cover.style.backgroundImage = 'url("' + track.cover.replace(/"/g, '%22') + '")';
+        cover.classList.add('has-cover');
+      } else {
+        cover.textContent = '♫';
+      }
+      const title = document.createElement('b');
+      title.textContent = track.title;
+      const artist = document.createElement('small');
+      artist.textContent = track.artist;
+      card.append(cover, title, artist);
+      card.addEventListener('click', () => playTrack(index));
+      grid.append(card);
+    });
+  } catch (error) {
+    console.error('SONORA MUSIC catalogue:', error);
+    grid.innerHTML = '<div class="empty-catalog"><span>!</span><b>Не удалось загрузить каталог</b><small>Проверь подключение к Supabase и права доступа.</small></div>';
+  }
+}
+loadSonoraCatalogue();
