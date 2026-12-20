@@ -1,0 +1,143 @@
+const audio = document.querySelector('#audio');
+const playButton = document.querySelector('#playButton');
+const progress = document.querySelector('#progress');
+const currentTimeEl = document.querySelector('#currentTime');
+const durationEl = document.querySelector('#duration');
+const queue = [];
+let currentIndex = -1;
+let shuffle = false;
+let repeat = false;
+const liked = new Set();
+
+const views = {
+  home: document.querySelector('#homeView'),
+  search: document.querySelector('#searchView'),
+  collection: document.querySelector('#collectionView'),
+  liked: document.querySelector('#likedView'),
+  playlists: document.querySelector('#playlistsView')
+};
+
+function showView(name) {
+  Object.entries(views).forEach(([key, view]) => view.classList.toggle('active-view', key === name));
+  document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.view === name));
+  if (name === 'search') document.querySelector('#largeSearchInput')?.focus();
+}
+document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
+document.querySelector('#profileButton').addEventListener('click', () => showView('collection'));
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return '0:00';
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60).toString().padStart(2, '0');
+  return mins + ':' + secs;
+}
+function updatePlayButton() {
+  playButton.textContent = audio.paused ? '▶' : 'Ⅱ';
+}
+function updateTrack(track) {
+  document.querySelector('#playerTitle').textContent = track.title;
+  document.querySelector('#playerArtist').textContent = track.artist;
+  document.querySelector('#playerArt').textContent = '♫';
+  document.querySelector('#playerLike').classList.toggle('liked', liked.has(track.id));
+  document.querySelector('#playerLike').textContent = liked.has(track.id) ? '♥' : '♡';
+}
+function playTrack(index) {
+  if (!queue.length) return;
+  currentIndex = (index + queue.length) % queue.length;
+  const track = queue[currentIndex];
+  if (!track.audio) {
+    document.querySelector('#playerTitle').textContent = track.title;
+    document.querySelector('#playerArtist').textContent = 'Аудиофайл пока не добавлен';
+    return;
+  }
+  audio.src = track.audio;
+  updateTrack(track);
+  audio.play().then(updatePlayButton).catch(() => {
+    document.querySelector('#playerArtist').textContent = 'Не удалось воспроизвести аудио';
+    updatePlayButton();
+  });
+}
+function nextTrack() {
+  if (!queue.length) return;
+  const next = shuffle ? Math.floor(Math.random() * queue.length) : currentIndex + 1;
+  playTrack(next >= queue.length ? 0 : next);
+}
+playButton.addEventListener('click', () => {
+  if (!audio.src) return;
+  if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+  updatePlayButton();
+});
+document.querySelector('#nextButton').addEventListener('click', nextTrack);
+document.querySelector('#prevButton').addEventListener('click', () => {
+  if (audio.currentTime > 3) audio.currentTime = 0;
+  else playTrack(currentIndex - 1 < 0 ? queue.length - 1 : currentIndex - 1);
+});
+document.querySelector('#shuffleButton').addEventListener('click', event => {
+  shuffle = !shuffle;
+  event.currentTarget.classList.toggle('selected', shuffle);
+});
+document.querySelector('#repeatButton').addEventListener('click', event => {
+  repeat = !repeat;
+  audio.loop = repeat;
+  event.currentTarget.classList.toggle('selected', repeat);
+});
+audio.addEventListener('play', updatePlayButton);
+audio.addEventListener('pause', updatePlayButton);
+audio.addEventListener('timeupdate', () => {
+  currentTimeEl.textContent = formatTime(audio.currentTime);
+  if (Number.isFinite(audio.duration)) progress.value = String(audio.currentTime / audio.duration * 100);
+});
+audio.addEventListener('loadedmetadata', () => durationEl.textContent = formatTime(audio.duration));
+audio.addEventListener('ended', () => { if (!repeat) nextTrack(); });
+progress.addEventListener('input', () => {
+  if (Number.isFinite(audio.duration)) audio.currentTime = Number(progress.value) / 100 * audio.duration;
+});
+document.querySelector('#volume').addEventListener('input', event => audio.volume = Number(event.target.value));
+audio.volume = 0.75;
+
+function renderSearch(query) {
+  const target = document.querySelector('#searchResults');
+  target.innerHTML = '';
+  const matches = queue.filter(track => (track.title + ' ' + track.artist).toLowerCase().includes(query.toLowerCase()));
+  if (!query.trim()) return;
+  if (!matches.length) {
+    target.innerHTML = '<div class="empty-catalog"><span>⌕</span><b>Ничего не найдено</b><small>Попробуй изменить запрос.</small></div>';
+    return;
+  }
+  matches.forEach(track => {
+    const card = document.createElement('button');
+    card.className = 'empty-catalog';
+    card.type = 'button';
+    card.innerHTML = '<span>♫</span><b></b><small></small>';
+    card.querySelector('b').textContent = track.title;
+    card.querySelector('small').textContent = track.artist;
+    card.addEventListener('click', () => playTrack(queue.indexOf(track)));
+    target.append(card);
+  });
+}
+document.querySelector('#searchInput').addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    showView('search');
+    document.querySelector('#largeSearchInput').value = event.currentTarget.value;
+    renderSearch(event.currentTarget.value);
+  }
+});
+document.querySelector('#largeSearchInput').addEventListener('input', event => renderSearch(event.currentTarget.value));
+document.querySelector('#playerLike').addEventListener('click', () => {
+  if (currentIndex < 0) return;
+  const track = queue[currentIndex];
+  if (liked.has(track.id)) liked.delete(track.id); else liked.add(track.id);
+  updateTrack(track);
+});
+
+// The public catalogue will be connected to Supabase in the next stage.
+window.SONORA_MUSIC = {
+  addTrack(track) {
+    if (!track || !track.title || !track.artist) throw new Error('Для трека нужны название и исполнитель.');
+    const normalized = { id: track.id || crypto.randomUUID(), title: track.title, artist: track.artist, audio: track.audio || '' };
+    queue.push(normalized);
+    return normalized.id;
+  },
+  playTrack,
+  getTracks: () => [...queue]
+};
