@@ -53,3 +53,10 @@ body{background:radial-gradient(ellipse at 75% 0%,rgba(28,92,80,.16),transparent
 .artist-load-error span{font-size:11px;color:#c9aaa9;overflow-wrap:anywhere}
 .artist-retry{border:1px solid rgba(83,217,192,.35);background:#173b35;color:#a8f5e5;padding:9px 13px;border-radius:9px;cursor:pointer}
 @media(max-width:620px){.artist-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.artist-card{border-radius:13px}.artist-card-info{padding:11px;min-height:67px}.artist-card-info b{font-size:12px}.artist-card-info small{font-size:9px}}
+
+.search-group-title{margin:28px 0 14px;color:#dff8f1;font-size:16px;letter-spacing:-.3px}
+.search-result-track{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:13px 15px;margin:8px 0;border:1px solid rgba(143,211,198,.12);border-radius:13px;background:linear-gradient(120deg,#14201f,#0e1518);color:var(--text);cursor:pointer}
+.search-result-track:hover{border-color:rgba(83,217,192,.4);background:#152522}
+.search-result-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:#1a3e37;color:#8ef0dc;font-size:22px}
+.search-result-copy b,.search-result-copy small{display:block}.search-result-copy b{font-size:12px}.search-result-copy small{margin-top:4px;color:var(--muted);font-size:10px}
+.search-artist-grid{margin-top:0}.search-artist-card{width:100%}
