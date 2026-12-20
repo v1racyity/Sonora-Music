@@ -144,3 +144,16 @@ body{background:radial-gradient(ellipse at 75% 0%,rgba(28,92,80,.16),transparent
 .view{animation:sonoraViewIn .42s cubic-bezier(.2,.75,.25,1) both}@keyframes sonoraViewIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:620px){.artist-profile-banner-v2{height:190px;border-radius:18px}.artist-profile-head-v2{margin:-54px 0 0 14px;gap:13px}.artist-profile-head-v2 .artist-profile-photo{width:112px;height:112px;border-radius:17px;border-width:4px}.artist-profile-head-v2 h1{font-size:26px;letter-spacing:-1px}.artist-profile-head-v2 .artist-profile-copy{padding-bottom:4px}.artist-profile-stats{gap:7px;margin:20px 0 28px}.artist-stat{padding:12px 9px;border-radius:13px}.artist-stat b{font-size:19px}.artist-stat span{font-size:8px}.artist-playlists-grid{grid-template-columns:1fr}.artist-playlist-cover{width:84px;height:84px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Editorial artist tiles refinement */
+.artist-grid{gap:20px}.artist-card{border-radius:22px;background:linear-gradient(155deg,#172525,#0d1517);border-color:rgba(151,213,201,.16);box-shadow:0 12px 30px rgba(0,0,0,.13)}
+.artist-photo{aspect-ratio:4/4.7;background-position:center 28%;padding:16px}
+.artist-photo:after{z-index:0;inset:30% 0 0;background:linear-gradient(180deg,transparent,rgba(4,11,12,.82))}
+.artist-card-tag{z-index:1;top:14px;left:14px;font-size:8px;padding:7px 10px}
+.artist-card-info{position:relative;z-index:1;padding:17px 18px 18px;min-height:145px}
+.artist-card-info .artist-card-name{font-size:16px;font-weight:800}
+.artist-card-genre{font-size:10px!important;letter-spacing:.6px}
+.artist-card-bio{font-size:10px;line-height:1.65}
+.artist-card-open{font-size:10px;letter-spacing:.4px}
+.artist-card:hover{transform:translateY(-6px) scale(1.012);box-shadow:0 22px 48px rgba(0,0,0,.3)}
+@media(max-width:620px){.artist-grid{gap:12px}.artist-card{border-radius:16px}.artist-photo{aspect-ratio:4/4.9;padding:9px}.artist-card-info{padding:11px;min-height:126px}.artist-card-info .artist-card-name{font-size:12px}.artist-card-genre{font-size:8px!important}.artist-card-bio{font-size:8px}.artist-card-tag{top:8px;left:8px;font-size:6px;padding:5px 6px}}
