@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d10">
+  <title>SONORA MUSIC — слушай своё</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="SONORA MUSIC">
+        <span class="brand-mark">s<span>·</span></span>
+        <span>SONORA<span class="brand-light">MUSIC</span></span>
+      </a>
+      <div class="side-label">МЕНЮ</div>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <button class="nav-link active" data-view="home"><span>⌂</span>Главная</button>
+        <button class="nav-link" data-view="search"><span>⌕</span>Поиск</button>
+        <button class="nav-link" data-view="collection"><span>▤</span>Моя коллекция</button>
+      </nav>
+      <div class="side-label library-label">ТВОЯ МУЗЫКА</div>
+      <nav class="main-nav">
+        <button class="nav-link" data-view="liked"><span>♡</span>Мне нравится</button>
+        <button class="nav-link" data-view="playlists"><span>♫</span>Плейлисты</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sonora-note"><span class="note-dot"></span><div><b>Твоя музыка.</b><small>Твоя атмосфера.</small></div></div>
+        <a href="https://sonoralab.example" class="lab-link">SONORALAB <span>↗</span></a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand">sonora<span>·</span></div>
+        <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Треки, артисты, альбомы" autocomplete="off"></div>
+        <button class="profile-button" id="profileButton"><span class="avatar">S</span><span>Моя музыка</span><span class="chevron">⌄</span></button>
+      </header>
+
+      <section class="view active-view" id="homeView">
+        <div class="welcome-row"><div><div class="eyebrow"><span class="live-dot"></span> ТВОЯ МУЗЫКАЛЬНАЯ ВСЕЛЕННАЯ</div><h1>Звучит <em>по-твоему.</em></h1><p class="lead">Открывай новые имена, находи любимые треки и создавай своё настроение.</p></div><div class="hero-orb"><div class="orb-ring"></div><div class="orb-core">s<span>·</span></div></div></div>
+
+        <section class="section-block upcoming-section">
+          <div class="section-heading"><div><div class="eyebrow">БУДЬ ПЕРВЫМ</div><h2>Скоро выйдет</h2></div><span class="section-caption">ПРЕМЬЕРЫ SONORA</span></div>
+          <div class="empty-feature"><div class="empty-icon">✳</div><div><h3>Здесь появятся будущие премьеры</h3><p>Следи за анонсами новых релизов любимых артистов.</p></div><span class="soon-tag">COMING SOON</span></div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading"><div><div class="eyebrow">СВЕЖИЙ ЗВУК</div><h2>Новые релизы</h2></div><button class="text-action" data-view="search">Весь каталог <span>↗</span></button></div>
+          <div class="release-grid" id="releaseGrid"><div class="empty-catalog"><span>♫</span><b>Каталог пока пуст</b><small>Новые релизы появятся здесь после публикации.</small></div></div>
+        </section>
+        <footer class="footer">SONORA MUSIC <span>—</span> независимая музыкальная платформа <span class="footer-right">A SONORALAB PROJECT</span></footer>
+      </section>
+
+      <section class="view" id="searchView"><div class="eyebrow">ПОИСК</div><h1>Найди свой <em>звук.</em></h1><p class="lead">Ищи музыку, артистов и альбомы в каталоге SONORA.</p><div class="search-large"><span>⌕</span><input id="largeSearchInput" type="search" placeholder="Что хочешь послушать?"></div><div id="searchResults" class="release-grid"></div></section>
+      <section class="view" id="collectionView"><div class="eyebrow">ТВОЯ БИБЛИОТЕКА</div><h1>Моя <em>коллекция.</em></h1><p class="lead">Всё, что ты сохранил, будет собрано здесь.</p><div class="empty-catalog"><span>▤</span><b>Коллекция пока пуста</b><small>Добавляй любимые релизы, чтобы не потерять их.</small></div></section>
+      <section class="view" id="likedView"><div class="eyebrow">ИЗБРАННОЕ</div><h1>Мне <em>нравится.</em></h1><p class="lead">Треки, к которым хочется возвращаться.</p><div id="likedGrid" class="release-grid"><div class="empty-catalog"><span>♡</span><b>Пока ничего нет</b><small>Отмечай треки сердечком — они появятся здесь.</small></div></div></section>
+      <section class="view" id="playlistsView"><div class="eyebrow">ПОДБОРКИ</div><h1>Твои <em>плейлисты.</em></h1><p class="lead">Собирай музыку под любое настроение.</p><div class="empty-catalog"><span>♫</span><b>Плейлисты скоро появятся</b><small>Создание плейлистов будет доступно в следующем обновлении.</small></div></section>
+    </main>
+  </div>
+
+  <div class="player" id="player">
+    <div class="now-playing"><div class="track-art" id="playerArt">♫</div><div class="track-meta"><b id="playerTitle">Ничего не играет</b><small id="playerArtist">Выбери трек из каталога</small></div><button class="like-button" id="playerLike" aria-label="Нравится">♡</button></div>
+    <div class="player-center"><div class="player-controls"><button id="shuffleButton" class="sub-control" aria-label="Перемешать">⤨</button><button id="prevButton" aria-label="Предыдущий трек">Ⅰ◀</button><button id="playButton" class="play-button" aria-label="Воспроизвести">▶</button><button id="nextButton" aria-label="Следующий трек">▶Ⅰ</button><button id="repeatButton" class="sub-control" aria-label="Повтор">↻</button></div><div class="progress-row"><span id="currentTime">0:00</span><input id="progress" type="range" min="0" max="100" value="0"><span id="duration">0:00</span></div></div>
+    <div class="player-extra"><span>◖</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.75"></div>
+  </div>
+  <audio id="audio"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
