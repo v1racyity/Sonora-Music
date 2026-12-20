@@ -65,6 +65,13 @@
       document.querySelectorAll('.artist-retry').forEach(button=>button.addEventListener('click',()=>loadArtists().catch(console.error)));
       return;
     }
+    // Make the public artist catalogue available to the global search.
+    window.SONORA_ARTISTS = Array.isArray(data) ? data : [];
+    const activeQuery = document.getElementById('largeSearchInput')?.value || '';
+    if (document.getElementById('searchView')?.classList.contains('active-view')) {
+      window.renderSonoraSearch?.(activeQuery);
+    }
+
     const grid=$('artistsGrid'), adminGrid=$('adminArtistsGrid');
     if(grid){
       grid.innerHTML='';
