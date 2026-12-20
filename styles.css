@@ -103,3 +103,17 @@ body{background:radial-gradient(ellipse at 75% 0%,rgba(28,92,80,.16),transparent
  .artist-card-bio{font-size:8px;line-height:1.5;margin:7px 0 9px}
  .artist-card-open{font-size:8px;padding-top:8px}
 }
+
+
+/* Dedicated mobile bottom navigation */
+.mobile-bottom-nav{display:none}
+@media(max-width:620px){
+ .sidebar{display:none!important}
+ .mobile-bottom-nav{position:fixed;z-index:12;left:0;right:0;bottom:0;height:62px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;background:rgba(9,15,17,.97);border-top:1px solid rgba(105,228,206,.16);backdrop-filter:blur(18px)}
+ .mobile-tab{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:10px;background:transparent;color:#81928d;cursor:pointer}
+ .mobile-tab span{font-size:19px;line-height:1.1}
+ .mobile-tab small{font-family:inherit;font-size:8px;font-weight:700;letter-spacing:.1px}
+ .mobile-tab.active{color:var(--mint);background:rgba(105,228,206,.08)}
+ .player{bottom:calc(62px + env(safe-area-inset-bottom))}
+ .app-shell{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+}
