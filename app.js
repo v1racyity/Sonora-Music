@@ -198,7 +198,7 @@ document.querySelector('#playerLike').addEventListener('click', () => {
 });
 
 // Release detail and synchronized lyrics presentation.
-let activeReleaseIndex=-1;
+let activeReleaseIndex=-1;\nlet lastSyncedLyricIndex=-2;
 function openRelease(track,index){
   activeReleaseIndex=index;
   const modal=document.querySelector('#releaseDetail');
@@ -249,7 +249,10 @@ function updateSyncedLyrics(){
     if(lines[i].time!=null && Number(lines[i].time)<=audio.currentTime) active=i;
   }
   target.querySelectorAll('.lyric-line').forEach((node,i)=>node.classList.toggle('lyric-active',i===active));
-  if(active>=0){const node=target.querySelector('[data-lyric-index="'+active+'"]');node?.scrollIntoView({behavior:'smooth',block:'center'});}
+  if(active!==lastSyncedLyricIndex){
+    lastSyncedLyricIndex=active;
+    if(active>=0){const node=target.querySelector('[data-lyric-index="'+active+'"]');node?.scrollIntoView({behavior:'auto',block:'center'});}
+  }
 }
 document.querySelector('#detailClose')?.addEventListener('click',closeRelease);
 document.querySelector('#releaseDetail')?.addEventListener('click',event=>{if(event.target.id==='releaseDetail')closeRelease();});
