@@ -25,85 +25,64 @@
       target.innerHTML = '';
       if (!data?.length) target.innerHTML = '<div class="empty-feature"><div class="empty-icon">✳</div><div><h3>Скоро здесь будут премьеры</h3><p>Анонсы появятся после добавления в админ-панели.</p></div></div>';
       (data || []).forEach(item => {
-        const card = document.createElement('article');
-        card.className = 'upcoming-card';
-        const cover = document.createElement('div');
-        cover.className = 'upcoming-cover';
-        if (item.cover_url) cover.style.backgroundImage = 'url("' + item.cover_url.replace(/"/g,'%22') + '")';
-        const info = document.createElement('div');
-        info.className = 'upcoming-info';
-        info.innerHTML = '<b>' + esc(item.title) + '</b><small>' + esc(item.artist) + '</small><span class="upcoming-date">' + esc(prettyDate(item.release_at)) + '</span>';
-        if (item.pre_save_url) {
-          const link = document.createElement('a');
-          link.href = item.pre_save_url;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.className = 'upcoming-presave';
-          link.textContent = 'Предсохранить ↗';
-          info.append(link);
-        }
-        card.append(cover,info);
-        target.append(card);
+        const card=document.createElement('article');card.className='upcoming-card';
+        const cover=document.createElement('div');cover.className='upcoming-cover';
+        if(item.cover_url)cover.style.backgroundImage='url("'+item.cover_url.replace(/"/g,'%22')+'")';
+        const info=document.createElement('div');info.className='upcoming-info';
+        info.innerHTML='<b>'+esc(item.title)+'</b><small>'+esc(item.artist)+'</small><span class="upcoming-date">'+esc(prettyDate(item.release_at))+'</span>';
+        if(item.pre_save_url){const link=document.createElement('a');link.href=item.pre_save_url;link.target='_blank';link.rel='noopener noreferrer';link.className='upcoming-presave';link.textContent='Предсохранить ↗';info.append(link);}
+        card.append(cover,info);target.append(card);
       });
     }
-    if (list && isAdmin) {
-      list.innerHTML = '';
-      if (!data?.length) list.textContent = 'Пока нет запланированных премьер.';
-      (data || []).forEach(item => {
-        const row = document.createElement('div');
-        row.className = 'admin-row';
-        const title = document.createElement('div');
-        title.innerHTML = '<b>' + esc(item.title) + '</b><small>' + esc(item.artist) + ' · ' + esc(prettyDate(item.release_at)) + '</small>';
-        const del = document.createElement('button');
-        del.className = 'admin-delete';
-        del.textContent = 'Удалить';
-        del.addEventListener('click', async () => {
-          if (!confirm('Удалить анонс «' + item.title + '»?')) return;
-          const {error} = await db.from('sonora_music_upcoming').delete().eq('id',item.id);
-          if (error) return message('upcomingMessage',error.message,true);
-          await loadUpcoming();
-          message('upcomingMessage','Анонс удалён.');
-        });
-        row.append(title,del); list.append(row);
+    if(list && isAdmin){
+      $('adminUpcomingCount').textContent=String(data?.length||0);
+      list.innerHTML='';
+      if(!data?.length){list.innerHTML='<div class="admin-empty">Пока нет запланированных премьер. Создай первую премьеру.</div>';return;}
+      (data||[]).forEach(item=>{
+        const row=document.createElement('article');row.className='admin-upcoming-card';
+        const cover=document.createElement('div');cover.className='admin-upcoming-cover';
+        if(item.cover_url)cover.style.backgroundImage='url("'+item.cover_url.replace(/"/g,'%22')+'")';
+        const details=document.createElement('div');details.className='admin-upcoming-details';
+        details.innerHTML='<b>'+esc(item.title)+'</b><span>'+esc(item.artist)+'</span><small>'+esc(prettyDate(item.release_at))+'</small>';
+        const del=document.createElement('button');del.className='admin-delete';del.textContent='Удалить';
+        del.addEventListener('click',async()=>{if(!confirm('Удалить анонс «'+item.title+'»?'))return;const {error}=await db.from('sonora_music_upcoming').delete().eq('id',item.id);if(error)return message('upcomingMessage',error.message,true);await loadUpcoming();message('upcomingMessage','Анонс удалён.');});
+        row.append(cover,details,del);list.append(row);
       });
     }
   }
-
   async function loadArtists() {
-    const {data,error} = await db.from('sonora_music_artists').select('*').order('is_featured',{ascending:false}).order('name');
-    if (error) throw error;
-    const grid = $('artistsGrid');
-    const list = $('adminArtistsList');
-    if (grid) {
-      grid.innerHTML = '';
-      if (!data?.length) grid.innerHTML = '<div class="empty-catalog"><span>✦</span><b>Артисты скоро появятся</b><small>Мы готовим каталог исполнителей SONORA.</small></div>';
-      (data || []).forEach(artist => {
-        const card = document.createElement('article');
-        card.className = 'artist-card';
-        const photo = document.createElement('div');
-        photo.className = 'artist-photo';
-        if (artist.avatar_url) photo.style.backgroundImage = 'url("' + artist.avatar_url.replace(/"/g,'%22') + '")';
-        else photo.textContent = artist.name.slice(0,1).toUpperCase();
-        const info = document.createElement('div');
-        info.className = 'artist-card-info';
-        info.innerHTML = '<b>' + esc(artist.name) + (artist.is_verified ? ' <span class="verified-mark" title="Подтверждённый исполнитель">✓</span>' : '') + '</b><small>' + esc(artist.genre || 'Исполнитель SONORA MUSIC') + '</small>';
-        if (artist.bio) { const bio=document.createElement('small'); bio.textContent=artist.bio; info.append(bio); }
-        card.append(photo,info); grid.append(card);
+    const {data,error}=await db.from('sonora_music_artists').select('*').order('is_featured',{ascending:false}).order('name');
+    if(error)throw error;
+    const grid=$('artistsGrid'), adminGrid=$('adminArtistsGrid');
+    if(grid){
+      grid.innerHTML='';
+      if(!data?.length)grid.innerHTML='<div class="empty-catalog"><span>✦</span><b>Артисты скоро появятся</b><small>Мы готовим каталог исполнителей SONORA.</small></div>';
+      (data||[]).forEach(artist=>{
+        const card=document.createElement('article');card.className='artist-card';
+        const photo=document.createElement('div');photo.className='artist-photo';
+        if(artist.avatar_url)photo.style.backgroundImage='url("'+artist.avatar_url.replace(/"/g,'%22')+'")';else photo.textContent=(artist.name||'S').slice(0,1).toUpperCase();
+        const info=document.createElement('div');info.className='artist-card-info';
+        info.innerHTML='<b>'+esc(artist.name)+(artist.is_verified?' <span class="verified-mark" title="Подтверждённый исполнитель">✓</span>':'')+'</b><small>'+esc(artist.genre||'Исполнитель SONORA MUSIC')+'</small>';
+        if(artist.bio){const bio=document.createElement('small');bio.textContent=artist.bio;info.append(bio);}
+        card.append(photo,info);grid.append(card);
       });
     }
-    if (list && isAdmin) {
-      list.innerHTML = '';
-      if (!data?.length) list.textContent = 'Пока нет карточек исполнителей.';
-      (data || []).forEach(artist => {
-        const row=document.createElement('div'); row.className='admin-row';
-        const title=document.createElement('div'); title.innerHTML='<b>'+esc(artist.name)+'</b><small>'+esc(artist.genre||'Жанр не указан')+'</small>';
-        const del=document.createElement('button'); del.className='admin-delete'; del.textContent='Удалить';
+    if(adminGrid && isAdmin){
+      $('adminArtistCount').textContent=String(data?.length||0);
+      adminGrid.innerHTML='';
+      if(!data?.length){adminGrid.innerHTML='<div class="admin-empty">Карточек пока нет. Добавь первого исполнителя.</div>';return;}
+      (data||[]).forEach(artist=>{
+        const card=document.createElement('article');card.className='admin-artist-card';
+        const photo=document.createElement('div');photo.className='admin-artist-photo';
+        if(artist.avatar_url)photo.style.backgroundImage='url("'+artist.avatar_url.replace(/"/g,'%22')+'")';else photo.textContent=(artist.name||'S').slice(0,1).toUpperCase();
+        const info=document.createElement('div');info.className='admin-artist-info';
+        info.innerHTML='<b>'+esc(artist.name)+(artist.is_verified?' <span class="verified-mark">✓</span>':'')+'</b><small>'+esc(artist.genre||'Жанр не указан')+'</small>';
+        const del=document.createElement('button');del.className='admin-delete';del.textContent='Удалить';
         del.addEventListener('click',async()=>{if(!confirm('Удалить карточку «'+artist.name+'»?'))return;const {error}=await db.from('sonora_music_artists').delete().eq('id',artist.id);if(error)return message('artistMessage',error.message,true);await loadArtists();message('artistMessage','Карточка удалена.');});
-        row.append(title,del);list.append(row);
+        card.append(photo,info,del);adminGrid.append(card);
       });
     }
   }
-
   async function checkSession() {
     const {data,error}=await db.auth.getSession();
     if(error) { message('adminMessage',error.message,true); return; }
@@ -117,7 +96,11 @@
     }
   }
 
-  $('adminEntry')?.addEventListener('click',()=>window.showSonoraView?.('admin') || document.querySelector('[data-view="admin"]')?.click());
+  $('adminEntry')?.addEventListener('click',()=>window.showSonoraView?.('admin'));
+  document.querySelectorAll('[data-admin-tab]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-admin-tab]').forEach(t=>t.classList.toggle('active',t===tab));document.querySelectorAll('.admin-section').forEach(section=>section.classList.toggle('active',section.id==='admin'+tab.dataset.adminTab[0].toUpperCase()+tab.dataset.adminTab.slice(1)+'Section'));}));
+  $('showArtistForm')?.addEventListener('click',()=>{$('artistForm').hidden=false;$('artistName').focus();});
+  $('showUpcomingForm')?.addEventListener('click',()=>{$('upcomingForm').hidden=false;$('upcomingTitle').focus();});
+  document.querySelectorAll('[data-close-form]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.closeForm).hidden=true));
   document.querySelector('[data-view="artists"]')?.addEventListener('click',()=>loadArtists().catch(e=>console.error(e)));
   document.querySelector('[data-view="admin"]')?.addEventListener('click',()=>checkSession().catch(e=>message('adminMessage',e.message,true)));
 
@@ -145,6 +128,7 @@
     const {error}=await db.from('sonora_music_artists').insert(payload);
     if(error){message('artistMessage',error.message,true);return;}
     event.currentTarget.reset();
+    event.currentTarget.hidden=true;
     await loadArtists();
     message('artistMessage','Исполнитель добавлен в каталог.');
   });
@@ -158,6 +142,7 @@
     const {error}=await db.from('sonora_music_upcoming').insert(payload);
     if(error){message('upcomingMessage',error.message,true);return;}
     event.currentTarget.reset();
+    event.currentTarget.hidden=true;
     await loadUpcoming();
     message('upcomingMessage','Премьера запланирована и появится на главной.');
   });
