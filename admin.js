@@ -89,9 +89,26 @@
         if(artist.avatar_url)photo.style.backgroundImage='url("'+artist.avatar_url.replace(/"/g,'%22')+'")';else photo.textContent=(artist.name||'S').slice(0,1).toUpperCase();
         const info=document.createElement('div');info.className='admin-artist-info';
         info.innerHTML='<b>'+esc(artist.name)+(artist.is_verified?' <span class="verified-mark">✓</span>':'')+'</b><small>'+esc(artist.genre||'Жанр не указан')+'</small>';
-        const del=document.createElement('button');del.className='admin-delete';del.textContent='Удалить';
+        const actions=document.createElement('div');actions.className='admin-artist-actions';
+        const edit=document.createElement('button');edit.type='button';edit.className='admin-edit';edit.textContent='Изменить';
+        edit.addEventListener('click',()=>{
+          $('artistEditId').value=artist.id;
+          $('artistName').value=artist.name||'';
+          $('artistGenre').value=artist.genre||'';
+          $('artistAvatar').value=artist.avatar_url||'';
+          $('artistBanner').value=artist.banner_url||'';
+          $('artistBio').value=artist.bio||'';
+          $('artistVerified').checked=!!artist.is_verified;
+          $('artistFormTitle').textContent='Редактирование артиста';
+          $('artistSubmit').textContent='Сохранить изменения';
+          $('showArtistForm').textContent='＋ Добавить артиста';
+          $('artistForm').hidden=false;
+          $('artistName').focus();
+          $('artistForm').scrollIntoView({behavior:'smooth',block:'center'});
+        });
+        const del=document.createElement('button');del.type='button';del.className='admin-delete';del.textContent='Удалить';
         del.addEventListener('click',async()=>{if(!confirm('Удалить карточку «'+artist.name+'»?'))return;const {error}=await db.from('sonora_music_artists').delete().eq('id',artist.id);if(error)return message('artistMessage',error.message,true);await loadArtists();message('artistMessage','Карточка удалена.');});
-        card.append(photo,info,del);adminGrid.append(card);
+        actions.append(edit,del);card.append(photo,info,actions);adminGrid.append(card);
       });
     }
   }
@@ -110,9 +127,23 @@
 
   $('adminEntry')?.addEventListener('click',()=>window.showSonoraView?.('admin'));
   document.querySelectorAll('[data-admin-tab]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-admin-tab]').forEach(t=>t.classList.toggle('active',t===tab));document.querySelectorAll('.admin-section').forEach(section=>section.classList.toggle('active',section.id==='admin'+tab.dataset.adminTab[0].toUpperCase()+tab.dataset.adminTab.slice(1)+'Section'));}));
-  $('showArtistForm')?.addEventListener('click',()=>{$('artistForm').hidden=false;$('artistName').focus();});
+  function resetArtistForm(){
+    $('artistForm').reset();
+    $('artistEditId').value='';
+    $('artistFormTitle').textContent='Новый исполнитель';
+    $('artistSubmit').textContent='Сохранить исполнителя';
+    $('artistForm').hidden=true;
+  }
+  $('showArtistForm')?.addEventListener('click',()=>{
+    resetArtistForm();
+    $('artistForm').hidden=false;
+    $('artistName').focus();
+  });
   $('showUpcomingForm')?.addEventListener('click',()=>{$('upcomingForm').hidden=false;$('upcomingTitle').focus();});
-  document.querySelectorAll('[data-close-form]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.closeForm).hidden=true));
+  document.querySelectorAll('[data-close-form]').forEach(button=>button.addEventListener('click',()=>{
+    if(button.dataset.closeForm==='artistForm') resetArtistForm();
+    else $(button.dataset.closeForm).hidden=true;
+  }));
   document.querySelector('[data-view="artists"]')?.addEventListener('click',()=>loadArtists().catch(e=>console.error(e)));
   document.querySelector('[data-view="admin"]')?.addEventListener('click',()=>checkSession().catch(e=>message('adminMessage',e.message,true)));
 
@@ -136,13 +167,22 @@
     event.preventDefault();
     if(!isAdmin)return;
     const name=$('artistName').value.trim();
-    const payload={name,slug:slugify(name),genre:$('artistGenre').value.trim(),avatar_url:$('artistAvatar').value.trim(),banner_url:$('artistBanner').value.trim(),bio:$('artistBio').value.trim(),is_verified:$('artistVerified').checked};
-    const {error}=await db.from('sonora_music_artists').insert(payload);
-    if(error){message('artistMessage',error.message,true);return;}
-    event.currentTarget.reset();
-    event.currentTarget.hidden=true;
-    await loadArtists();
-    message('artistMessage','Исполнитель добавлен в каталог.');
+    const payload={name,genre:$('artistGenre').value.trim(),avatar_url:$('artistAvatar').value.trim(),banner_url:$('artistBanner').value.trim(),bio:$('artistBio').value.trim(),is_verified:$('artistVerified').checked};
+    const editId=$('artistEditId').value;
+    if(editId){
+      const {error}=await db.from('sonora_music_artists').update(payload).eq('id',editId);
+      if(error){message('artistMessage',error.message,true);return;}
+      resetArtistForm();
+      await loadArtists();
+      message('artistMessage','Карточка артиста обновлена.');
+    }else{
+      payload.slug=slugify(name);
+      const {error}=await db.from('sonora_music_artists').insert(payload);
+      if(error){message('artistMessage',error.message,true);return;}
+      resetArtistForm();
+      await loadArtists();
+      message('artistMessage','Исполнитель добавлен в каталог.');
+    }
   });
 
   $('upcomingForm')?.addEventListener('submit',async event=>{
