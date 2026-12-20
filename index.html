@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261220-8">
+  <link rel="stylesheet" href="styles.css?v=20261220-9">
 </head>
 <body>
   <div class="app-shell">
@@ -66,6 +66,13 @@
       <section class="view" id="playlistsView"><div class="eyebrow">ПОДБОРКИ</div><h1>Твои <em>плейлисты.</em></h1><p class="lead">Собирай музыку под любое настроение.</p><div class="empty-catalog"><span>♫</span><b>Плейлисты скоро появятся</b><small>Создание плейлистов будет доступно в следующем обновлении.</small></div></section>
     </main>
   </div>
+
+  <nav class="mobile-bottom-nav" aria-label="Нижняя навигация">
+    <button class="mobile-tab active" type="button" data-view="home"><span>⌂</span><small>Главная</small></button>
+    <button class="mobile-tab" type="button" data-view="search"><span>⌕</span><small>Поиск</small></button>
+    <button class="mobile-tab" type="button" data-view="artists"><span>✦</span><small>Исполнители</small></button>
+    <button class="mobile-tab" type="button" data-view="collection"><span>▤</span><small>Коллекция</small></button>
+  </nav>
 
   <section class="release-detail" id="releaseDetail" hidden aria-modal="true" role="dialog" aria-label="Страница релиза">
     <div class="release-detail-shell">
