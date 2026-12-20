@@ -83,7 +83,7 @@
         const info=document.createElement('div');info.className='artist-card-info';
         info.innerHTML='<b>'+esc(artist.name)+(artist.is_verified?' <span class="verified-mark" title="Подтверждённый исполнитель">✓</span>':'')+'</b><small>'+esc(artist.genre||'Исполнитель SONORA MUSIC')+'</small>';
         if(artist.bio){const bio=document.createElement('small');bio.textContent=artist.bio;info.append(bio);}
-        card.append(photo,info);grid.append(card);
+        card.append(photo,info);card.addEventListener('click',()=>window.openSonoraArtist?.(artist));grid.append(card);
       });
     }
     if(adminGrid && isAdmin){
