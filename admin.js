@@ -125,6 +125,19 @@
       });
     }
   }
+  async function loadArtistPlaylistsAdmin(){
+    if(!isAdmin)return;const target=$('adminArtistPlaylists');if(!target)return;
+    const {data,error}=await db.from('sonora_artist_playlists').select('id,title,artist_id,is_published,cover_url').order('created_at',{ascending:false});
+    if(error){target.textContent='Не удалось загрузить плейлисты: '+error.message;return;}target.innerHTML='';
+    if(!data?.length){target.innerHTML='<div class="admin-empty">Плейлисты пока не созданы.</div>';return;}
+    data.forEach(item=>{const row=document.createElement('article');row.className='admin-playlist-row';const img=document.createElement('img');img.alt='';img.src=item.cover_url||'';if(!item.cover_url)img.style.display='none';const copy=document.createElement('div');copy.className='admin-playlist-row-copy';const title=document.createElement('b');title.textContent=item.title;const artist=(window.SONORA_ARTISTS||[]).find(a=>a.id===item.artist_id);const sub=document.createElement('small');sub.textContent=(artist?.name||'Артист')+' · '+(item.is_published?'Опубликован':'Скрыт');copy.append(title,sub);const del=document.createElement('button');del.type='button';del.className='admin-delete';del.textContent='Удалить';del.addEventListener('click',async()=>{if(!confirm('Удалить плейлист «'+item.title+'»?'))return;const {error}=await db.from('sonora_artist_playlists').delete().eq('id',item.id);if(error)return message('artistPlaylistMessage',error.message,true);await loadArtistPlaylistsAdmin();message('artistPlaylistMessage','Плейлист удалён.');});row.append(img,copy,del);target.append(row);});
+  }
+  function populateArtistPlaylistForm(){
+    const artistSelect=$('artistPlaylistArtist'),tracksBox=$('artistPlaylistTracks');if(!artistSelect||!tracksBox)return;
+    artistSelect.innerHTML='<option value="">Выбери артиста</option>';
+    (window.SONORA_ARTISTS||[]).forEach(artist=>{const option=document.createElement('option');option.value=artist.id;option.textContent=artist.name;artistSelect.append(option);});
+    tracksBox.innerHTML='';(window.SONORA_MUSIC?.getTracks?.()||[]).forEach(track=>{const label=document.createElement('label');label.className='playlist-track-option';const check=document.createElement('input');check.type='checkbox';check.value=track.id;const text=document.createElement('span');text.textContent=track.artist+' — '+track.title;label.append(check,text);tracksBox.append(label);});
+  }
   async function checkSession() {
     const {data,error}=await db.auth.getSession();
     if(error) { message('adminMessage',error.message,true); return; }
@@ -134,7 +147,7 @@
     $('adminWorkspace').hidden=!isAdmin;
     $('adminEntry').classList.toggle('admin-entry-active',isAdmin);
     if (isAdmin) {
-      await Promise.all([loadUpcoming(),loadArtists()]);
+      await Promise.all([loadUpcoming(),loadArtists()]); await loadArtistPlaylistsAdmin();
     }
   }
 
@@ -153,6 +166,17 @@
     $('artistName').focus();
   });
   $('showUpcomingForm')?.addEventListener('click',()=>{$('upcomingForm').hidden=false;$('upcomingTitle').focus();});
+  $('showArtistPlaylistForm')?.addEventListener('click',()=>{populateArtistPlaylistForm();$('artistPlaylistForm').hidden=false;$('artistPlaylistTitle').focus();});
+  $('artistPlaylistForm')?.addEventListener('submit',async event=>{
+    event.preventDefault();if(!isAdmin)return;const artistId=$('artistPlaylistArtist').value;
+    const selected=[...document.querySelectorAll('#artistPlaylistTracks input:checked')].map(input=>input.value);
+    if(!artistId){message('artistPlaylistMessage','Выбери артиста.',true);return;}if(!selected.length){message('artistPlaylistMessage','Добавь хотя бы один релиз.',true);return;}
+    const {data,error}=await db.from('sonora_artist_playlists').insert({artist_id:artistId,title:$('artistPlaylistTitle').value.trim(),description:$('artistPlaylistDescription').value.trim(),cover_url:$('artistPlaylistCover').value.trim(),is_published:$('artistPlaylistPublished').checked}).select('id').single();
+    if(error){message('artistPlaylistMessage',error.message,true);return;}
+    const saved=await db.from('sonora_artist_playlist_tracks').insert(selected.map((track_id,position)=>({playlist_id:data.id,track_id,position})));
+    if(saved.error){await db.from('sonora_artist_playlists').delete().eq('id',data.id);message('artistPlaylistMessage','Не удалось добавить треки: '+saved.error.message,true);return;}
+    $('artistPlaylistForm').reset();$('artistPlaylistForm').hidden=true;await loadArtistPlaylistsAdmin();message('artistPlaylistMessage','Плейлист добавлен в профиль артиста.');
+  });
   document.querySelectorAll('[data-close-form]').forEach(button=>button.addEventListener('click',()=>{
     if(button.dataset.closeForm==='artistForm') resetArtistForm();
     else $(button.dataset.closeForm).hidden=true;
