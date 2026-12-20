@@ -4,6 +4,7 @@ const progress = document.querySelector('#progress');
 const currentTimeEl = document.querySelector('#currentTime');
 const durationEl = document.querySelector('#duration');
 const queue = [];
+let activeQueue = queue;
 let currentIndex = -1;
 let shuffle = false;
 let repeat = false;
@@ -48,9 +49,9 @@ function updateTrack(track) {
   document.querySelector('#playerLike').textContent = liked.has(track.id) ? '♥' : '♡';
 }
 function playTrack(index) {
-  if (!queue.length) return;
-  currentIndex = (index + queue.length) % queue.length;
-  const track = queue[currentIndex];
+  if (!activeQueue.length) return;
+  currentIndex = (index + activeQueue.length) % activeQueue.length;
+  const track = activeQueue[currentIndex];
   if (!track.audio) {
     document.querySelector('#playerTitle').textContent = track.title;
     document.querySelector('#playerArtist').textContent = 'Аудиофайл пока не добавлен';
@@ -64,9 +65,9 @@ function playTrack(index) {
   });
 }
 function nextTrack() {
-  if (!queue.length) return;
-  const next = shuffle ? Math.floor(Math.random() * queue.length) : currentIndex + 1;
-  playTrack(next >= queue.length ? 0 : next);
+  if (!activeQueue.length) return;
+  const next = shuffle ? Math.floor(Math.random() * activeQueue.length) : currentIndex + 1;
+  playTrack(next >= activeQueue.length ? 0 : next);
 }
 playButton.addEventListener('click', () => {
   if (!audio.src) return;
@@ -77,7 +78,7 @@ playButton.addEventListener('click', () => {
 document.querySelector('#nextButton').addEventListener('click', nextTrack);
 document.querySelector('#prevButton').addEventListener('click', () => {
   if (audio.currentTime > 3) audio.currentTime = 0;
-  else playTrack(currentIndex - 1 < 0 ? queue.length - 1 : currentIndex - 1);
+  else playTrack(currentIndex - 1 < 0 ? activeQueue.length - 1 : currentIndex - 1);
 });
 document.querySelector('#shuffleButton').addEventListener('click', event => {
   shuffle = !shuffle;
@@ -204,6 +205,7 @@ document.querySelector('#playerLike').addEventListener('click', () => {
 let activeReleaseIndex=-1;
 let lastSyncedLyricIndex=-2;
 function openRelease(track,index){
+  activeQueue=queue;
   activeReleaseIndex=index;
   const modal=document.querySelector('#releaseDetail');
   const cover=document.querySelector('#detailCover');
